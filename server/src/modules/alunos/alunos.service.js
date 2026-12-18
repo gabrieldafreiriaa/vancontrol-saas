@@ -1,5 +1,6 @@
 import { prisma } from '../../database/prisma.js';
 import { AppError } from '../../errors/app.error.js';
+import { dataDeHoje } from '../../utils/datas.js';
 
 async function listar(organizacaoId) {
   const alunos = await prisma.aluno.findMany({
@@ -100,6 +101,13 @@ async function buscarPorId(id, organizacaoId) {
 }
 
 async function criar(dados, organizacaoId) {
+  if (dados.dataInicio > dataDeHoje()) {
+    throw new AppError(
+      'A data de início do aluno não pode ser futura',
+      400
+    );
+  }
+
   await buscarResponsavelDaOrganizacao(
     dados.responsavelId,
     organizacaoId

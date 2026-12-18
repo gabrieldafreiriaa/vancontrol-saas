@@ -18,9 +18,11 @@ export const criarAlunoSchema = z.object({
       .int('Dia de vencimento deve ser um número inteiro')
       .min(1, 'Dia de vencimento deve ser no mínimo 1')
       .max(31, 'Dia de vencimento deve ser no máximo 31'),
-    dataInicio: z.coerce.date({
-      message: 'Data de início inválida',
-    }),
+    // Formato AAAA-MM-DD, igual ao módulo de contratos: rejeita datas
+    // impossíveis (ex.: 2027-02-30) e null, e converte para Date.
+    dataInicio: z.iso
+      .date({ message: 'Data de início inválida (use AAAA-MM-DD)' })
+      .transform((data) => new Date(data)),
   }),
 });
 
